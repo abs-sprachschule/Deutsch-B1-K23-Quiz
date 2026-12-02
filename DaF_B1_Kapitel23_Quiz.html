@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF B1 – Kapitel 23: Studium in Deutschland</title>
+  <style>
+    :root {
+      --paper-bg: #ede9dd;
+      --brand-blue: #0087c1;
+      --brand-blue-dark: #006b99;
+      --surface: rgba(255, 253, 249, 0.96);
+      --text: #222222;
+      --muted: #57534e;
+      --border: #d8d1c1;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --shadow: 0 10px 28px -6px rgba(45, 38, 26, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(230,225,215,0.3) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 80px 80px 80px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Wasserzeichen (NUR in der Mitte, im Vordergrund) */
+    .watermark-mid {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      height: 600px;
+      background-image: url('abs-logo.jpeg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Vertikale Schrift und Linien */
+    .margin-rail-left, .margin-rail-right {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: stretch;
+      z-index: 15;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .margin-rail-text {
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000000;
+      white-space: nowrap;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .margin-rail-line {
+      width: 3px;
+      background-color: var(--brand-blue);
+      border-radius: 999px;
+    }
+
+    /* Links: Erst Schrift, dann Linie */
+    .margin-rail-left { left: 25px; }
+    .margin-rail-left .margin-rail-text {
+      transform: rotate(180deg);
+      margin-right: 8px;
+    }
+
+    /* Rechts: Erst Linie, dann Schrift */
+    .margin-rail-right { right: 25px; }
+    .margin-rail-right .margin-rail-text {
+      margin-left: 8px;
+    }
+
+    .book-shell {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo-area img { height: 60px; width: auto; object-fit: contain; }
+    
+    .title-area h1 { font-size: 1.3rem; margin: 0; color: #1e293b; }
+    .title-area .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; border: 1px solid rgba(0,135,193,0.25); }
+    
+    .header-right { display: flex; align-items: center; gap: 15px; }
+    
+    .qr-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .qr-container img { width: 55px; height: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 3px; background: white; object-fit: contain; }
+
+    .score-area { text-align: right; background: #f9f8f4; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .score-area .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .score-area .val { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+    .score-area .val span.ok { color: var(--ok); }
+    .reset-btn { margin-top: 6px; background: white; border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; width: 100%; font-weight: bold; color: var(--muted); transition: 0.2s; }
+    .reset-btn:hover { background: #f0f0f0; }
+
+    /* Rubriken Filter */
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+    .cat-btn { padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #f4f1e8; color: #1e293b; transition: 0.2s; }
+    .cat-btn:hover { background: #e6e0d1; }
+    .cat-btn.active { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+
+    /* Frage */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .q-num { font-size: 0.9rem; font-weight: bold; background: #1e293b; color: white; padding: 6px 12px; border-radius: 8px; }
+    .q-cat { font-size: 0.9rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 6px 12px; border-radius: 8px; }
+    
+    .q-text { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin: 0 0 2rem 0; line-height: 1.4; }
+
+    /* Audio Box */
+    .audio-box { background: #f9f8f4; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 2rem; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .audio-btn { padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: #1e293b; transition: 0.2s; }
+    .audio-btn:hover { background: #f4f1e8; }
+    .audio-btn.primary { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+    .audio-btn.primary:hover { background: var(--brand-blue-dark); }
+    .transcript { margin-top: 12px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; color: #333; display: none; }
+
+    /* Optionen */
+    .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem; }
+    .opt-btn { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: white; text-align: left; cursor: pointer; font-size: 1.05rem; color: #1e293b; transition: all 0.2s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brand-blue); background: rgba(0,135,193,0.05); transform: translateX(4px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #f4f1e8; border: 1px solid var(--border); font-size: 1rem; font-weight: bold; flex-shrink: 0; }
+    
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); font-weight: bold; }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: white; border-color: var(--ok); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+    .opt-btn.wrong .opt-letter { background: var(--err); color: white; border-color: var(--err); }
+    .opt-btn.disabled { opacity: 0.5; background: #f4f1e8; }
+
+    /* Feedback */
+    .feedback { padding: 20px; border-radius: 12px; font-size: 1rem; margin-bottom: 2rem; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+    .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err); }
+    .feedback .head { font-weight: bold; margin-bottom: 6px; font-size: 1.1rem; }
+    .feedback .desc { color: #333; }
+
+    /* Weiter Button */
+    .next-btn-container { display: flex; justify-content: flex-end; }
+    .btn-next { padding: 14px 40px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; background: var(--brand-blue); color: white; border: none; transition: background 0.2s; display: none; }
+    .btn-next:hover { background: var(--brand-blue-dark); }
+
+    /* Footer (Adresse unten) */
+    .fixed-bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(237, 233, 221, 0.95);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 25;
+    }
+
+    /* Ergebnisse */
+    .result-screen { text-align: center; padding: 4rem 1rem; display: none; }
+    .result-screen h2 { font-size: 2.5rem; color: var(--brand-blue-dark); margin-bottom: 1rem; }
+    .result-screen p { font-size: 1.3rem; margin-bottom: 2rem; }
+    .result-screen .btn-next { display: inline-block; }
+
+    @media (max-width: 900px) {
+      body { padding: 10px 35px 80px 35px; }
+      .margin-rail-left { left: 5px; }
+      .margin-rail-right { right: 5px; }
+      .margin-rail-text { font-size: 0.55rem; }
+      .paper-card { padding: 1.5rem; }
+      .q-text { font-size: 1.2rem; }
+      .opt-btn { padding: 12px; font-size: 0.95rem; }
+      .logo-area img { height: 40px; }
+      .header-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Wasserzeichen (Nur Mitte, Vordergrund) -->
+  <div class="watermark-mid"></div>
+
+  <!-- Linke Seite: Erst Schrift, dann Linie -->
+  <div class="margin-rail-left" aria-hidden="true">
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+    <span class="margin-rail-line"></span>
+  </div>
+
+  <!-- Rechte Seite: Erst Linie, dann Schrift -->
+  <div class="margin-rail-right" aria-hidden="true">
+    <span class="margin-rail-line"></span>
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+  </div>
+
+  <div class="book-shell">
+    <!-- Header -->
+    <header class="paper-card" id="main-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <img src="abs-logo.jpeg" alt="ABS Logo">
+          <div class="title-area">
+            <div class="badge">DaF kompakt neu B1 • Kapitel 23</div>
+            <h1>Studium in Deutschland</h1>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- QR Code oben links vom Punkte Feld -->
+          <div class="qr-container">
+            <a href="https://instagram.com/abs.sprachzentrum" target="_blank">
+              <img src="qr-code.png" alt="QR Code Instagram">
+            </a>
+          </div>
+          
+          <div class="score-area">
+            <div class="label">Punkte / Max.</div>
+            <div class="val"><span id="score-val" class="ok">0</span> / <span id="max-score-val">65</span></div>
+            <button id="reset-btn" class="reset-btn">Neu starten</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Rubriken Filter -->
+      <div id="category-tabs" class="categories"></div>
+    </header>
+
+    <!-- Fragen Container -->
+    <main id="quiz-container" class="paper-card">
+      <div id="question-view">
+        <div class="question-header">
+          <span class="q-num" id="q-num">Frage 1 / 65</span>
+          <span class="q-cat" id="q-cat">Kategorie</span>
+        </div>
+        
+        <h2 class="q-text" id="q-text">Frage Text...</h2>
+        
+        <div id="audio-container"></div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div id="feedback-container"></div>
+        
+        <div class="next-btn-container">
+          <button id="next-btn" class="btn-next">Weiter</button>
+        </div>
+      </div>
+
+      <!-- Ergebnis Ansicht -->
+      <div id="result-view" class="result-screen">
+        <h2>Quiz beendet!</h2>
+        <p>Du hast <strong id="final-score">0</strong> von <span id="final-max">65</span> Punkten erreicht.</p>
+        <button class="btn-next" onclick="location.reload()">Nochmal versuchen</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer (Adresse unten) -->
+  <div class="fixed-bottom-bar">
+    © ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra
+  </div>
+
+  <script>
+    const CATEGORIES = ["Alle Rubriken", "Hörverstehen", "Leseverstehen", "Grammatik", "Wortschatz", "Lückentext"];
+
+    const QUESTIONS = [
+      // --- HÖRVERSTEHEN (15 Fragen) ---
+      { id: 1, category: "Hörverstehen", prompt: "Hören Sie das Gespräch. Warum bleiben Svenja und Fabian so lange im Labor?", audioText: "Svenja: Das Problem ist, wir haben in unserer WG im Moment kein WLAN und kommen nicht ins Internet. Fabian: Außerdem können wir da nicht in Ruhe lernen, weil ständig Besuch kommt.", transcript: "Svenja: Im Labor übernachten? Nee, ganz bestimmt nicht. Das Problem ist, wir haben in unserer WG im Moment kein Wlan und kommen nicht ins Internet. Fabian: Außerdem können wir da nicht in Ruhe lernen, weil ständig Besuch kommt.", options: ["Sie wollen im Labor übernachten.", "Sie haben kein WLAN und zu viel Besuch in der WG.", "Sie müssen ein Experiment beenden.", "Sie haben keine Wohnung."], correctIndex: 1, explanation: "Svenja und Fabian nennen fehlendes WLAN und ständigen Besuch als Gründe." },
+      { id: 2, category: "Hörverstehen", prompt: "Wofür lernen Svenja und Fabian?", audioText: "Svenja: Wir müssen für die Führerscheinprüfung lernen.", transcript: "Svenja: Wir müssen für die Führerscheinprüfung lernen und im Internet gibt es gute Webseiten mit Online-Tests.", options: ["Für eine Prüfung an der Uni", "Für die Führerscheinprüfung", "Für einen Sprachkurs", "Für ein Referat"], correctIndex: 1, explanation: "Svenja sagt: „Wir müssen für die Führerscheinprüfung lernen...“" },
+      { id: 3, category: "Hörverstehen", prompt: "Warum hat Fabian den Führerschein nicht schon früher gemacht?", audioText: "Fabian: Das wollte ich auch, aber als ich mit dem Studium anfing, hatte ich einfach nicht genug Geld für den Führerschein.", transcript: "Fabian: Das wollte ich auch, aber als ich mit dem Studium anfing, hatte ich einfach nicht genug Geld für den Führerschein.", options: ["Weil er keine Zeit hatte.", "Weil er kein Geld hatte.", "Weil er kein Auto wollte.", "Weil er zu jung war."], correctIndex: 1, explanation: "Fabian sagt: „... hatte ich einfach nicht genug Geld für den Führerschein.“" },
+      { id: 4, category: "Hörverstehen", prompt: "Wer hat in der ersten Frage Vorfahrt: der Motorradfahrer oder der Autofahrer?", audioText: "Fabian: Nein, ich habe Vorfahrt. Der Motorradfahrer kommt doch von links. Rechts vor links heißt die Regel. Herr Nolte: Das stimmt, aber vor mir steht das rot-weiße Dreieck... Die anderen Fahrzeuge haben Vorfahrt.", transcript: "Fabian: Nein, ich habe Vorfahrt. Der Motorradfahrer kommt doch von links. Rechts vor links heißt die Regel. Herr Nolte: Das stimmt, aber vor mir steht das rot-weiße Dreieck und das bedeutet, dass die anderen Fahrzeuge - egal ob sie von rechts oder von links kommen - Vorfahrt haben.", options: ["Der Autofahrer", "Der Motorradfahrer", "Beide gleichzeitig", "Keiner von beiden"], correctIndex: 1, explanation: "Herr Nolte korrigiert Fabian: Wegen des rot-weißen Dreiecks (Vorfahrt gewähren) hat der Motorradfahrer Vorfahrt." },
+      { id: 5, category: "Hörverstehen", prompt: "Wann muss man im Kreisverkehr blinken?", audioText: "Svenja: Man muss nur blinken, wenn man den Kreisverkehr verlässt.", transcript: "Svenja: Ich würde sagen, man muss nicht blinken, wenn man reinfährt. Man kann nur rechts in den Kreisverkehr fahren. Man hat nur diese Möglichkeit. Links fahren - das geht nicht. Also braucht man nicht zu blinken. Fabian: Das war die richtige Antwort. Man muss nur blinken, wenn man den Kreisverkehr verlässt.", options: ["Beim Einfahren", "Beim Verlassen", "Beim Ein- und Ausfahren", "Gar nicht"], correctIndex: 1, explanation: "Svenja sagt: „Man muss nur blinken, wenn man den Kreisverkehr verlässt.“" },
+      { id: 6, category: "Hörverstehen", prompt: "Wie verhält man sich beim Überholen eines Busses?", audioText: "Herr Nolte: Der Bus darf nur überholt werden, wenn er steht. Fabian: Aber wenn dann Fußgänger auf die Straße laufen... Herr Nolte: Trotzdem... der Bus darf nicht überholt werden, wenn er noch fährt.", transcript: "Herr Nolte: Nein, das stimmt nicht. Der Bus darf nur überholt werden, wenn er steht. Fabian: Aber wenn dann Fußgänger auf die Straße laufen ... Herr Nolte: Trotzdem ... der Bus darf nicht überholt werden, wenn er noch fährt. Auf Fußgänger müssen Sie immer achten.", options: ["Man darf ihn immer überholen.", "Man darf ihn nur überholen, wenn er steht.", "Man darf ihn nur überholen, wenn er fährt.", "Man darf ihn nie überholen."], correctIndex: 1, explanation: "Herr Nolte sagt: „Der Bus darf nur überholt werden, wenn er steht.“" },
+      { id: 7, category: "Hörverstehen", prompt: "Was bedeutet der grüne Pfeil bei roter Ampel?", audioText: "Svenja: Der Fahrlehrer hat uns erklärt: Man darf hier rechts abbiegen, aber man muss kurz anhalten und schauen, ob da nicht gerade Fußgänger über die Straße gehen.", transcript: "Svenja: Das brauchen Sie nicht, Herr Nolte. Der Fahrlehrer hat uns erklärt: Man darf hier rechts abbiegen, aber man muss kurz anhalten und schauen, ob da nicht gerade Fußgänger über die Straße gehen.", options: ["Man darf sofort rechts abbiegen.", "Man muss warten, bis die Ampel grün ist.", "Man darf rechts abbiegen, muss aber kurz anhalten.", "Man darf nur geradeaus fahren."], correctIndex: 2, explanation: "Svenja erklärt: Man darf rechts abbiegen, muss aber kurz anhalten und auf Fußgänger achten." },
+      { id: 8, category: "Hörverstehen", prompt: "Was muss man beim Fahren durch einen Tunnel beachten?", audioText: "Svenja: Das Licht muss eingeschaltet werden, auch dann, wenn der Tunnel beleuchtet ist.", transcript: "Fabian: Im Tunnel ist es dunkel, also muss das Licht eingeschaltet werden. Svenja: Richtig, meine Herren. Das Licht muss eingeschaltet werden, auch dann, wenn der Tunnel beleuchtet ist.", options: ["Man muss das Licht ausschalten.", "Man muss das Licht einschalten, auch wenn er beleuchtet ist.", "Man muss nur bei Dunkelheit das Licht einschalten.", "Man darf nicht durch einen Tunnel fahren."], correctIndex: 1, explanation: "Svenja betont: Das Licht muss auch bei beleuchtetem Tunnel eingeschaltet werden." },
+      { id: 9, category: "Hörverstehen", prompt: "Warum macht Herr Nolte so viele Fehler bei der Prüfung?", audioText: "Herr Nolte: So viele Fehler, das ist mir wirklich peinlich. Ich fahre doch schon seit 30 Jahren unfallfrei Auto ...", transcript: "Herr Nolte: So viele Fehler, das ist mir wirklich peinlich. Ich fahre doch schon seit 30 Jahren unfallfrei Auto ...", options: ["Weil er noch nie Auto gefahren ist.", "Weil er die neuen Regeln nicht kennt (seit 30 Jahren fährt).", "Weil er nicht lesen kann.", "Weil er keine Lust hat."], correctIndex: 1, explanation: "Herr Nolte fährt seit 30 Jahren Auto und kennt die neuen Regeln (z.B. Kreisverkehr, grüner Pfeil) nicht." },
+      { id: 10, category: "Hörverstehen", prompt: "Warum brauchen Svenja und Fabian bald den Führerschein?", audioText: "Svenja: Aber in ein paar Monaten sind wir mit unserer Doktorarbeit fertig und müssen uns bewerben. Da ist es besser, wenn man den Führerschein hat.", transcript: "Svenja: Bei mir war es genauso. Aber in ein paar Monaten sind wir mit unserer Doktorarbeit fertig und müssen uns bewerben. Da ist es besser, wenn man den Führerschein hat.", options: ["Weil sie ein Auto kaufen wollen.", "Weil sie sich bewerben müssen und es besser ist.", "Weil sie in den Urlaub fahren.", "Weil sie den Kurs bestehen müssen."], correctIndex: 1, explanation: "Svenja sagt: „... sind wir mit unserer Doktorarbeit fertig und müssen uns bewerben. Da ist es besser, wenn man den Führerschein hat.“" },
+      { id: 11, category: "Hörverstehen", prompt: "Was ist ein „Kreisverkehr“?", audioText: "Fabian: Jetzt kommt eine Frage zum Kreisverkehr. Wann muss man blinken?", transcript: "Fabian: Jetzt kommt eine Frage zum Kreisverkehr: Wann muss man blinken?", options: ["Eine Kreuzung mit Ampeln", "Eine runde Kreuzung ohne Ampeln", "Eine Autobahnauffahrt", "Ein Parkplatz"], correctIndex: 1, explanation: "Ein Kreisverkehr ist eine runde Kreuzung, die man im Kreis befährt." },
+      { id: 12, category: "Hörverstehen", prompt: "Was bedeutet „Vorfahrt“?", audioText: "Fabian: Wer hat Vorfahrt, der Motorradfahrer oder der Autofahrer?", transcript: "Fabian: Wer hat Vorfahrt, der Motorradfahrer oder der Autofahrer?", options: ["Das Recht, zuerst zu fahren", "Die Pflicht, anzuhalten", "Die Geschwindigkeit", "Die Richtung"], correctIndex: 0, explanation: "Vorfahrt ist das Recht, an einer Kreuzung zuerst fahren zu dürfen." },
+      { id: 13, category: "Hörverstehen", prompt: "Was ist ein „Tunnel“?", audioText: "Svenja: Was muss ich machen, wenn ich in einen beleuchteten Tunnel fahre?", transcript: "Svenja: Was muss ich machen, wenn ich in einen beleuchteten Tunnel fahre?", options: ["Eine Unterführung durch einen Berg", "Eine Brücke", "Eine Straße", "Ein Parkhaus"], correctIndex: 0, explanation: "Ein Tunnel ist ein unterirdischer Verkehrsweg." },
+      { id: 14, category: "Hörverstehen", prompt: "Was ist ein „Führerschein“?", audioText: "Svenja: Wir müssen für die Führerscheinprüfung lernen.", transcript: "Svenja: Wir müssen für die Führerscheinprüfung lernen.", options: ["Eine Erlaubnis zum Autofahren", "Ein Auto", "Ein Fahrrad", "Ein Ticket"], correctIndex: 0, explanation: "Der Führerschein ist die offizielle Erlaubnis, ein Fahrzeug zu führen." },
+      { id: 15, category: "Hörverstehen", prompt: "Was ist ein „Motorradfahrer“?", audioText: "Fabian: Wer hat Vorfahrt, der Motorradfahrer oder der Autofahrer?", transcript: "Fabian: Wer hat Vorfahrt, der Motorradfahrer oder der Autofahrer?", options: ["Eine Person, die Motorrad fährt", "Eine Person, die Auto fährt", "Eine Person, die Fahrrad fährt", "Eine Person, die zu Fuß geht"], correctIndex: 0, explanation: "Ein Motorradfahrer fährt ein Motorrad." },
+
+      // --- LESEVERSTEHEN (15 Fragen) ---
+      { id: 16, category: "Leseverstehen", prompt: "Text A: Was ist die Voraussetzung für ein Studium an einer Universität?", options: ["Die Fachhochschulreife", "Die allgemeine Hochschulreife (Abitur)", "Ein Meistertitel", "Eine Eignungsprüfung"], correctIndex: 1, explanation: "Im Text steht: „Voraussetzung für ein Studium an den gut 100 Universitäten in Deutschland ist die allgemeine Hochschulreife.“" },
+      { id: 17, category: "Leseverstehen", prompt: "Text A: Wie lange dauert der Bachelor an einer Universität in der Regel?", options: ["4 Semester", "6 Semester", "8 Semester", "10 Semester"], correctIndex: 1, explanation: "Im Text steht: „Die Regelstudienzeit beträgt für den Bachelor 6 Semester...“" },
+      { id: 18, category: "Leseverstehen", prompt: "Text A: Was ist der Schwerpunkt an einer Technischen Universität (TU)?", options: ["Geisteswissenschaften", "Medizin", "Natur- und Ingenieurwissenschaften", "Jura"], correctIndex: 2, explanation: "Im Text steht: „An den Technischen Universitäten (TU) werden schwerpunktmäßig Natur- und Ingenieurwissenschaften gelehrt.“" },
+      { id: 19, category: "Leseverstehen", prompt: "Text B: Was ist das Hauptmerkmal einer Fachhochschule (FH)?", options: ["Forschung und Lehre sind eng verbunden.", "Das Studium ist praxisorientiert.", "Es werden nur künstlerische Fächer angeboten.", "Man kann Medizin studieren."], correctIndex: 1, explanation: "Im Text steht: „Das Studium an einer FH ist praxisorientiert...“" },
+      { id: 20, category: "Leseverstehen", prompt: "Text B: Was kann man an einer Fachhochschule *nicht* studieren?", options: ["Wirtschaft", "Ingenieurwesen", "Medizin oder Jura", "Sozialwesen"], correctIndex: 2, explanation: "Im Text steht: „Ein Medizin- oder Jurastudium kann man an einer FH nicht absolvieren.“" },
+      { id: 21, category: "Leseverstehen", prompt: "Text B: Welche Voraussetzung braucht man für ein Studium an einer FH?", options: ["Abitur", "Fachhochschulreife oder Meistertitel", "Eignungsprüfung", "Latinum"], correctIndex: 1, explanation: "Im Text steht: „Mindeststudienvoraussetzung ist die Fachhochschulreife oder ein Meistertitel mit guten Noten.“" },
+      { id: 22, category: "Leseverstehen", prompt: "Text C: Was ist die Voraussetzung für ein Studium an einer Kunsthochschule?", options: ["Nur Abitur", "Abitur und eine Eignungsprüfung", "Nur Fachhochschulreife", "Ein Praktikum"], correctIndex: 1, explanation: "Im Text steht: „Die Voraussetzung für ein Studium an einer künstlerischen Hochschule sind die allgemeine Hochschulreife und eine Eignungsprüfung.“" },
+      { id: 23, category: "Leseverstehen", prompt: "Text C: Was ist ein wesentliches Merkmal des Studiums an einer Kunsthochschule?", options: ["Große Vorlesungen", "Einzelunterricht oder kleine Gruppen", "Nur Online-Kurse", "Nur Theorie"], correctIndex: 1, explanation: "Im Text steht: „Ein wesentliches Merkmal des Studiums ist der Einzelunterricht bzw. die Ausbildung in kleinen Gruppen.“" },
+      { id: 24, category: "Leseverstehen", prompt: "Interview: Wer möchte in Deutschland promovieren?", options: ["Lucie", "Marek", "Megan", "Christina"], correctIndex: 0, explanation: "Laut Kapitel 23 (A2a) möchte Lucie in Deutschland promovieren." },
+      { id: 25, category: "Leseverstehen", prompt: "Interview: Wer möchte nur ein Semester in Deutschland studieren?", options: ["Lucie", "Marek", "Megan", "Christina"], correctIndex: 2, explanation: "Megan möchte nur ein Semester (Auslandssemester) in Deutschland studieren." },
+      { id: 26, category: "Leseverstehen", prompt: "Interview: Wer kann noch nicht sofort in Deutschland studieren?", options: ["Lucie", "Marek", "Megan", "Christina"], correctIndex: 1, explanation: "Marek kann noch nicht sofort in Deutschland studieren (er muss noch Deutsch lernen / Praktika)." },
+      { id: 27, category: "Leseverstehen", prompt: "Interview: Wer weiß noch nicht, ob er in Deutschland studiert?", options: ["Lucie", "Marek", "Megan", "Christina"], correctIndex: 3, explanation: "Christina weiß noch nicht, ob sie in Deutschland studiert (Aufnahmeprüfung ist schwer)." },
+      { id: 28, category: "Leseverstehen", prompt: "Forum: Was braucht man für einige geisteswissenschaftliche Studiengänge (laut Daniel)?", options: ["Das Latinum", "Das Graecum", "Das Abitur", "Einen Master"], correctIndex: 0, explanation: "Daniel fragt nach dem „Latinum“ für geisteswissenschaftliche Studiengänge." },
+      { id: 29, category: "Leseverstehen", prompt: "Forum: Was ist das Latinum?", options: ["Ein Nachweis über Lateinkenntnisse", "Ein Stipendium", "Ein Sprachkurs", "Ein Abschluss"], correctIndex: 0, explanation: "Das Latinum ist ein Nachweis über Lateinkenntnisse." },
+      { id: 30, category: "Leseverstehen", prompt: "Forum: Muss man für einen englischsprachigen Studiengang Deutsch lernen?", options: ["Nein, niemals.", "Ja, für das Alltagsleben ist es sehr hilfreich.", "Nur wenn man in Deutschland wohnt.", "Nur für die Prüfungen."], correctIndex: 1, explanation: "Paula rät: „Trotzdem sollte man vor Studienbeginn Deutsch lernen... ein normales Alltagsleben ohne Deutschkenntnisse ist nicht möglich.“" },
+
+      // --- GRAMMATIK (20 Fragen) ---
+      { id: 31, category: "Grammatik", prompt: "Kausal: „Ich lerne Deutsch, ___ ich in Deutschland studieren will.“", options: ["weil", "denn", "deshalb", "wegen"], correctIndex: 0, explanation: "Nebensatz mit „weil“: Verb am Ende." },
+      { id: 32, category: "Grammatik", prompt: "Kausal: „Ich will in Deutschland studieren, ___ lerne ich Deutsch.“", options: ["deshalb", "weil", "denn", "obwohl"], correctIndex: 0, explanation: "Hauptsatz mit „deshalb“ (Verb auf Pos. 2)." },
+      { id: 33, category: "Grammatik", prompt: "Kausal: „___ der Kombination aus Theorie und Praxis wäre eine FH interessant.“", options: ["Wegen", "Weil", "Deshalb", "Denn"], correctIndex: 0, explanation: "„wegen“ + Genitiv (wegen der Kombination)." },
+      { id: 34, category: "Grammatik", prompt: "Kausal: „Ich muss viel üben, ___ die Aufnahmeprüfung sehr schwer ist.“", options: ["weil", "denn", "deshalb", "wegen"], correctIndex: 0, explanation: "Nebensatz mit „weil“." },
+      { id: 35, category: "Grammatik", prompt: "Kausal: „Ich möchte im Ausland studieren, ___ ich für eine internationale Organisation arbeiten will.“", options: ["denn", "weil", "deshalb", "wegen"], correctIndex: 0, explanation: "Hauptsatz mit „denn“ (normale Wortstellung)." },
+      { id: 36, category: "Grammatik", prompt: "Kausal: „Er hat kein Geld, ___ er nicht studieren kann.“", options: ["deshalb", "weil", "denn", "obwohl"], correctIndex: 0, explanation: "„deshalb“ leitet die Folge ein." },
+      { id: 37, category: "Grammatik", prompt: "Kausal: „___ er kein Abitur hat, kann er nicht studieren.“", options: ["Da", "Deshalb", "Wegen", "Denn"], correctIndex: 0, explanation: "„da“ leitet einen Nebensatz ein (Grund)." },
+      { id: 38, category: "Grammatik", prompt: "Kausal: „Er hat ___ keine Zeit.“ (Betonung des Grundes)", options: ["nämlich", "deshalb", "weil", "obwohl"], correctIndex: 0, explanation: "„nämlich“ steht oft im Hauptsatz, um einen Grund zu nennen." },
+      { id: 39, category: "Grammatik", prompt: "Konzessiv: „Ich lerne Deutsch, ___ ich schon gut Englisch spreche.“", options: ["obwohl", "weil", "deshalb", "trotzdem"], correctIndex: 0, explanation: "„obwohl“ leitet einen Gegengrund ein." },
+      { id: 40, category: "Grammatik", prompt: "Konzessiv: „Ich spreche schon gut Englisch, ___ lerne ich Deutsch.“", options: ["trotzdem", "weil", "deshalb", "obwohl"], correctIndex: 0, explanation: "„trotzdem“ leitet den Gegensatz ein (Hauptsatz)." },
+      { id: 41, category: "Grammatik", prompt: "Konzessiv: „Latein kann hilfreich sein, ___ ist das Latinum selten Pflicht.“", options: ["aber", "trotzdem", "obwohl", "deshalb"], correctIndex: 0, explanation: "„zwar ... aber“ verbindet Gegensätze." },
+      { id: 42, category: "Grammatik", prompt: "Konzessiv: „___ viele Deutsche Englisch können, ist Deutsch im Alltag wichtig.“", options: ["Obwohl", "Trotzdem", "Deshalb", "Weil"], correctIndex: 0, explanation: "„obwohl“ leitet einen Nebensatz ein (Gegengrund)." },
+      { id: 43, category: "Grammatik", prompt: "Kausal: „Wegen ___ Regens bleiben wir zu Hause.“", options: ["des", "dem", "der", "den"], correctIndex: 0, explanation: "„wegen“ + Genitiv: wegen des Regens." },
+      { id: 44, category: "Grammatik", prompt: "Kausal: „Ich lerne Deutsch, ___ ich in Deutschland arbeiten möchte.“", options: ["weil", "denn", "deshalb", "wegen"], correctIndex: 0, explanation: "Nebensatz mit „weil“." },
+      { id: 45, category: "Grammatik", prompt: "Kausal: „Ich lerne Deutsch, ___ ich in Deutschland arbeiten möchte.“", options: ["denn", "weil", "deshalb", "wegen"], correctIndex: 0, explanation: "Hauptsatz mit „denn“." },
+      { id: 46, category: "Grammatik", prompt: "Konzessiv: „___ ich viel lerne, verstehe ich die Grammatik nicht.“", options: ["Obwohl", "Trotzdem", "Deshalb", "Weil"], correctIndex: 0, explanation: "„obwohl“ leitet den Nebensatz ein." },
+      { id: 47, category: "Grammatik", prompt: "Konzessiv: „Es regnet, ___ gehe ich spazieren.“", options: ["trotzdem", "obwohl", "weil", "deshalb"], correctIndex: 0, explanation: "„trotzdem“ leitet den Hauptsatz ein." },
+      { id: 48, category: "Grammatik", prompt: "Kausal: „Ich habe keine Zeit, ___ ich arbeite viel.“", options: ["denn", "weil", "deshalb", "obwohl"], correctIndex: 0, explanation: "„denn“ verbindet zwei Hauptsätze." },
+      { id: 49, category: "Grammatik", prompt: "Kausal: „___ meines Studiums habe ich wenig Freizeit.“", options: ["Wegen", "Weil", "Deshalb", "Denn"], correctIndex: 0, explanation: "„wegen“ + Genitiv (wegen meines Studiums)." },
+      { id: 50, category: "Grammatik", prompt: "Konzessiv: „Er ist ___ krank, aber er geht zur Arbeit.“", options: ["zwar", "trotzdem", "obwohl", "deshalb"], correctIndex: 0, explanation: "„zwar ... aber“ ist eine feste Verbindung." },
+
+      // --- WORTSCHATZ (10 Fragen) ---
+      { id: 51, category: "Wortschatz", prompt: "Was ist eine „Universität“?", options: ["Eine Hochschule mit vielen Fächern und Forschungsauftrag", "Eine Berufsschule", "Eine Grundschule", "Ein Gymnasium"], correctIndex: 0, explanation: "Die Universität ist die klassische Hochschule für Forschung und Lehre." },
+      { id: 52, category: "Wortschatz", prompt: "Was ist eine „Fachhochschule“?", options: ["Eine praxisorientierte Hochschule", "Eine Universität", "Eine Kunstschule", "Eine Musikschule"], correctIndex: 0, explanation: "Die Fachhochschule ist praxisorientiert und bereitet auf das Berufsleben vor." },
+      { id: 53, category: "Wortschatz", prompt: "Was ist der „Bachelor“?", options: ["Ein erster akademischer Grad", "Ein Master", "Eine Promotion", "Ein Abitur"], correctIndex: 0, explanation: "Der Bachelor ist der erste Hochschulabschluss (meist nach 6 Semestern)." },
+      { id: 54, category: "Wortschatz", prompt: "Was ist der „Master“?", options: ["Ein weiterführender akademischer Grad", "Ein Bachelor", "Eine Promotion", "Ein Abitur"], correctIndex: 0, explanation: "Der Master ist der zweite Hochschulabschluss (meist nach 4 Semestern)." },
+      { id: 55, category: "Wortschatz", prompt: "Was ist eine „Dissertation“?", options: ["Eine Doktorarbeit", "Ein Bachelor", "Ein Master", "Ein Praktikum"], correctIndex: 0, explanation: "Die Dissertation ist eine wissenschaftliche Arbeit zur Erlangung des Doktorgrades." },
+      { id: 56, category: "Wortschatz", prompt: "Was ist das „Latinum“?", options: ["Ein Nachweis über Lateinkenntnisse", "Ein Stipendium", "Ein Abschluss", "Ein Sprachkurs"], correctIndex: 0, explanation: "Das Latinum ist der Nachweis über Lateinkenntnisse." },
+      { id: 57, category: "Wortschatz", prompt: "Was ist eine „Eignungsprüfung“?", options: ["Eine Prüfung, ob man für ein Fach geeignet ist", "Eine Abschlussprüfung", "Eine Sprachprüfung", "Eine Zwischenprüfung"], correctIndex: 0, explanation: "Die Eignungsprüfung wird oft an Kunst- und Musikhochschulen verlangt." },
+      { id: 58, category: "Wortschatz", prompt: "Was ist die „Regelstudienzeit“?", options: ["Die vorgesehene Zeit für ein Studium", "Die maximale Zeit", "Die minimale Zeit", "Die Ferienzeit"], correctIndex: 0, explanation: "Die Regelstudienzeit ist die vorgesehene Dauer für ein Studium." },
+      { id: 59, category: "Wortschatz", prompt: "Was ist ein „Studiengang“?", options: ["Ein Studienfach", "Ein Semester", "Ein Professor", "Ein Gebäude"], correctIndex: 0, explanation: "Der Studiengang ist das Fach, das man studiert." },
+      { id: 60, category: "Wortschatz", prompt: "Was ist die „Hochschulreife“?", options: ["Das Abitur (allgemeine Hochschulreife)", "Die Fachhochschulreife", "Ein Praktikum", "Ein Bachelor"], correctIndex: 0, explanation: "Die allgemeine Hochschulreife (Abitur) berechtigt zum Studium an Universitäten." },
+
+      // --- LÜCKENTEXT (5 Fragen) ---
+      { id: 61, category: "Lückentext", prompt: "Ergänzen Sie den Kausalkonnektor: „Ich lerne Deutsch, ___ ich in Deutschland studieren will.“", options: ["weil", "denn", "deshalb", "obwohl"], correctIndex: 0, explanation: "„weil“ leitet einen Nebensatz ein." },
+      { id: 62, category: "Lückentext", prompt: "Ergänzen Sie den Konzessivkonnektor: „Ich lerne Deutsch, ___ ich schon gut Englisch spreche.“", options: ["obwohl", "weil", "deshalb", "trotzdem"], correctIndex: 0, explanation: "„obwohl“ leitet einen Gegengrund ein." },
+      { id: 63, category: "Lückentext", prompt: "Ergänzen Sie die Präposition: „___ des schlechten Wetters bleiben wir zu Hause.“", options: ["Wegen", "Weil", "Deshalb", "Obwohl"], correctIndex: 0, explanation: "„wegen“ + Genitiv." },
+      { id: 64, category: "Lückentext", prompt: "Ergänzen Sie den Konnektor: „Ich habe kein Geld, ___ kann ich nicht studieren.“", options: ["deshalb", "weil", "denn", "obwohl"], correctIndex: 0, explanation: "„deshalb“ leitet die Folge ein." },
+      { id: 65, category: "Lückentext", prompt: "Ergänzen Sie den Konnektor: „Es regnet, ___ gehe ich spazieren.“", options: ["trotzdem", "obwohl", "weil", "deshalb"], correctIndex: 0, explanation: "„trotzdem“ leitet den Gegensatz ein." }
+    ];
+
+    let activeCategory = "Alle Rubriken";
+    let filteredQuestions = [...QUESTIONS];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const categoryTabsEl = document.getElementById("category-tabs");
+    const qNumEl = document.getElementById("q-num");
+    const qCatEl = document.getElementById("q-cat");
+    const qTextEl = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackContainer = document.getElementById("feedback-container");
+    const nextBtn = document.getElementById("next-btn");
+    const audioContainer = document.getElementById("audio-container");
+    const scoreValEl = document.getElementById("score-val");
+    const maxScoreValEl = document.getElementById("max-score-val");
+    const questionView = document.getElementById("question-view");
+    const resultView = document.getElementById("result-view");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMaxEl = document.getElementById("final-max");
+
+    function renderCategories() {
+      categoryTabsEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Alle Rubriken" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = "cat-btn " + (activeCategory === cat ? "active" : "");
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => {
+          activeCategory = cat;
+          filterQuestions();
+          renderCategories();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function filterQuestions() {
+      if (activeCategory === "Alle Rubriken") {
+        filteredQuestions = [...QUESTIONS];
+      } else {
+        filteredQuestions = QUESTIONS.filter(q => q.category === activeCategory);
+      }
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      renderQuestion();
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function playAudio(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= filteredQuestions.length) {
+        showResult();
+        return;
+      }
+
+      answered = false;
+      const q = filteredQuestions[currentIndex];
+
+      qNumEl.textContent = `Frage ${currentIndex + 1} / ${filteredQuestions.length}`;
+      qCatEl.textContent = q.category;
+      qTextEl.textContent = q.prompt;
+
+      audioContainer.innerHTML = "";
+      if (q.audioText && q.transcript) {
+        const audioBox = document.createElement("div");
+        audioBox.className = "audio-box";
+        
+        const ctrl = document.createElement("div");
+        ctrl.className = "audio-controls";
+        
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "audio-btn primary";
+        listenBtn.textContent = "Hören";
+        listenBtn.onclick = () => playAudio(q.audioText);
+        
+        const transBtn = document.createElement("button");
+        transBtn.className = "audio-btn";
+        transBtn.textContent = "Transkript anzeigen";
+        
+        const transDiv = document.createElement("div");
+        transDiv.className = "transcript";
+        transDiv.textContent = q.transcript;
+        
+        transBtn.onclick = () => {
+          if (transDiv.style.display === "none" || transDiv.style.display === "") {
+            transDiv.style.display = "block";
+            transBtn.textContent = "Transkript ausblenden";
+          } else {
+            transDiv.style.display = "none";
+            transBtn.textContent = "Transkript anzeigen";
+          }
+        };
+
+        ctrl.appendChild(listenBtn);
+        ctrl.appendChild(transBtn);
+        audioBox.appendChild(ctrl);
+        audioBox.appendChild(transDiv);
+        audioContainer.appendChild(audioBox);
+      }
+
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i);
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackContainer.innerHTML = "";
+      nextBtn.style.display = "none";
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      
+      const q = filteredQuestions[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".opt-btn");
+      const letters = ["A", "B", "C", "D"];
+      
+      allBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex && selectedIndex !== q.correctIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("disabled");
+        }
+      });
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score++;
+        scoreValEl.textContent = score;
+      }
+
+      const fb = document.createElement("div");
+      fb.className = "feedback " + (isCorrect ? "ok" : "err");
+      fb.innerHTML = `
+        <div class="head">${isCorrect ? "Richtig gelöst! (+1 Punkt)" : `Nicht ganz – richtig ist ${letters[q.correctIndex]}: „${q.options[q.correctIndex]}“.`}</div>
+        <div class="desc">${q.explanation}</div>
+      `;
+      feedbackContainer.appendChild(fb);
+
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      currentIndex++;
+      if (currentIndex < filteredQuestions.length) {
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      questionView.style.display = "none";
+      resultView.style.display = "block";
+      finalScoreEl.textContent = score;
+      finalMaxEl.textContent = filteredQuestions.length;
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    nextBtn.onclick = nextQuestion;
+    document.getElementById("reset-btn").onclick = restartQuiz;
+
+    // Initial starten
+    renderCategories();
+    renderQuestion();
+  </script>
+</body>
+</html>
